@@ -18,6 +18,7 @@ class SimConfig:
     :ivar n: binary vector length, ``n``.
     :ivar n_roles: number of roles (messages), ``R``.
     :ivar noise: per-bit flip probability of the channel, ``p``.
+    :ivar role_noise: probability that a message's role label is replaced by another role in transit, ``p_role``.
     :ivar n_nodes: number of nodes in the population, ``N``.
     :ivar turnover: per-tick probability that a node is replaced by an empty newcomer, ``L``.
     :ivar interactions_per_tick: transmissions per tick; ``0`` means one per node, i.e. ``n_nodes``.
@@ -38,6 +39,7 @@ class SimConfig:
     n: int = 12
     n_roles: int = 4
     noise: float = 0.05
+    role_noise: float = 0.0
 
     # --- population ---
     n_nodes: int = 20
@@ -71,6 +73,8 @@ class SimConfig:
             raise ValueError("n_roles must be positive")
         if not 0.0 <= self.noise <= 0.5:
             raise ValueError("noise must be in [0, 0.5]")
+        if not 0.0 <= self.role_noise <= 1.0:
+            raise ValueError("role_noise must be in [0, 1]")
         if self.n_nodes < 2:
             raise ValueError("n_nodes must be at least 2")
         if not 0.0 <= self.turnover <= 1.0:

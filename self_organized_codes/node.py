@@ -128,7 +128,7 @@ class Node:
         * Otherwise — the input is stored as a new record.
 
         :param vector: received (possibly corrupted) binary vector.
-        :param role: role label of the message; delivered without errors.
+        :param role: role label as delivered to this node; may differ from the true role if ``role_noise`` corrupted it.
         :param cfg: simulation parameters (merge radius, reinforcement, penalty, new-record weight).
         :param rng: random generator used to break ties in :meth:`nearest`.
         :return: what happened to the message.

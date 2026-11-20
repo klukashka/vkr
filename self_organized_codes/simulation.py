@@ -8,7 +8,7 @@ from typing import Any
 import numpy as np
 
 from self_organized_codes.analysis import summarize
-from self_organized_codes.channel import random_vector, transmit
+from self_organized_codes.channel import corrupt_label, random_vector, transmit
 from self_organized_codes.codes import hamming74
 from self_organized_codes.config import SimConfig
 from self_organized_codes.node import Node, Outcome
@@ -38,7 +38,8 @@ class Simulation:
     One tick is ``interactions_per_tick`` transmissions, then forgetting, then turnover. In a transmission a random
     speaker picks a role uniformly, draws one of its records of that role by weight and sends it through the channel
     to a random listener. A speaker with no record for the role invents a random vector and stores it as its own
-    record for that role — this is the only source of novelty besides channel noise.
+    record for that role — this is the only source of novelty besides channel noise. The role label reaches the
+    listener through a separate label channel that replaces it with another role with probability ``role_noise``.
 
     :ivar cfg: simulation parameters.
     :ivar rng: random generator seeded with ``cfg.seed``.
@@ -94,7 +95,8 @@ class Simulation:
         if vector is None:
             vector = random_vector(cfg.n, rng)
             speaker.add(vector, role, cfg.new_weight)
-        outcome = listener.receive(transmit(vector, cfg.noise, rng), role, cfg, rng)
+        label = corrupt_label(role, cfg.n_roles, cfg.role_noise, rng)
+        outcome = listener.receive(transmit(vector, cfg.noise, rng), label, cfg, rng)
         self.outcomes[outcome.value] += 1
         return outcome
 
