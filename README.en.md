@@ -35,7 +35,7 @@ Nodes exchange binary vectors of fixed length `n` over a noisy channel. Each nod
 
 **Sending.** A record is drawn with probability proportional to its weight and transmitted; each bit flips with probability `p`.
 
-**Roles.** Each transmission carries a role label — a plain integer in `[0, R)` with no internal structure. It marks *what* the message is about, separately from *how* it looks. If a receiver assigns an incoming vector to a record belonging to a different role, the record is penalized.
+**Roles.** Each transmission carries a role label — a plain integer in `[0, R)` with no internal structure. It marks *what* the message is about, separately from *how* it looks. If a receiver assigns an incoming vector to a record belonging to a different role, the record is penalized. The label travels through a separate channel that replaces it with another role with probability `role_noise` (0 by default), used to test whether the effect is merely supervised learning.
 
 Roles exist because the requirement to keep `R` things distinct is what forces the vectors apart — the same requirement that gives a code its minimum distance. Without roles nothing pushes words apart: in v0.1, with `R = 1` the population keeps a few close synonyms rather than a code.
 
@@ -127,6 +127,9 @@ Experiment scripts (`experiments/`, raw results go to the gitignored `results/`)
 | Script | Series |
 |---|---|
 | `v01.sh` | noise sweep, `θ × λ` map, number of roles, [7,4] control, noise sweep at larger `θ` |
+| `v02_grid.py` | every parameter swept against noise, plus a `θ × κ` grid (v0.2) |
+| `v03_confirm.py` | baseline vs tuned configs, and the strongest levers at higher statistics (v0.3) |
+| `v04_rolenoise.py` | `role_noise × p` for default and tuned regimes — validity check (v0.4) |
 
 ---
 
@@ -155,21 +158,42 @@ The noise sweep uses 30 seeds, the other series 10.
 - Changes made during v0.1: `role_penalty` 0.5 → 0.1 (roles mixed otherwise), runs extended from 3 000 to 10 000
   ticks, `d_top` adopted as the main metric because `d` is lowered by synonyms.
 
+## Findings (v0.2–v0.4)
+
+A broad parameter study (v0.2–v0.3, ≈9 700 runs) and a role-label validity check (v0.4, 2 080 runs), 16–40 seeds
+per point.
+
+- **Breakdown is a memory imbalance, not a noise limit.** The collapse at `p ≈ 0.05–0.06` is independently cured by
+  lower decay `λ`, more transmissions per tick, larger reinforcement `a`, smaller new-record weight `w₀`, higher
+  pruning threshold `w_min` and larger `θ` — all of them making genuine records consolidate faster than noise piles up.
+- **Wider growth window.** A tuned "consolidate" regime (`λ = 0.01`, `w₀ = 0.5`, `w_min = 0.2`) pushes the breakdown
+  from `p ≈ 0.05` to `p ≈ 0.12` and raises `d_top` to ~6.5 with all roles kept.
+- **The effect is not merely supervised.** With a noisy role label the `d_top` growth survives up to ~5–10 % label
+  corruption in the consolidate regime (all roles, purity ≥ 0.95) and only collapses near ~20 %; the default regime is
+  fragile to it.
+- **Revised earlier claims.** `role_penalty` (`κ`) matters little; turnover only harms; fewer roles `R` give a much
+  larger `d_top` (up to ~7.75 at `R = 2`), while `R ≥ 8` loses roles.
+- **Against the optimum.** For `n = 12`, `R = 4` the Plotkin bound gives the optimum `d = 8` (achievable); the random
+  code is 3.80. The reached `d_top` of 5.5 (default) to 6.5 (tuned) is ~69–81 % of the optimum, and the ratio falls as
+  the code grows.
+
 ---
 
 ## Status
 
-v0.1: the model, measurement and sweep tooling are implemented and tested; the exploratory series in
-`experiments/v01.sh` are done. Defaults (`decay = 0.03`, `role_penalty = 0.1`) are tuned for `R = 4`.
+v0.4: the model, measurement and sweep tooling are implemented and tested (17 tests); the v0.1–v0.4 experiment series
+are done. A noisy role-label channel (`role_noise`) has been added and used to confirm the effect is not merely
+supervised. Defaults (`decay = 0.03`, `role_penalty = 0.1`) are tuned for `R = 4`.
 
 Roadmap:
 
-1. Single node, closed on itself
-2. Population without roles — confirm that it degenerates
-3. Roles enabled; map the parameter region where the repertoire survives
-4. Noise sweep — the main result
-5. Controls
-6. Comparison against bounds and known codes
+1. Single node, closed on itself — done
+2. Population without roles — degeneracy confirmed
+3. Roles enabled; parameter region where the repertoire survives — mapped
+4. Noise sweep — main result, obtained
+5. Controls — done
+6. Mechanism and robustness (memory balance, noisy role label) — done
+7. Next: benchmark against the optimal and known codes; scaling laws in `n`, `R`
 
 ---
 
