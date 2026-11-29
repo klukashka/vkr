@@ -48,6 +48,24 @@ def singleton_bound(n: int, d: int) -> int:
     return 2 ** (n - d + 1)
 
 
+def plotkin_max_distance(n: int, size: int) -> int | None:
+    """Compute the largest minimum distance a binary code of ``size`` words and length ``n`` may have.
+
+    Uses the Plotkin bound in its ``2d > n`` form: a binary code with ``M`` words and minimum distance
+    ``d`` such that ``2 * d > n`` obeys ``M <= 2 * floor(d / (2 * d - n))``. The largest ``d`` meeting
+    this for ``M = size`` is returned.
+
+    :param n: code length.
+    :param size: number of codewords ``M``.
+    :return: the Plotkin ceiling on ``d``, or ``None`` if the bound is not binding (the code may then
+        reach ``d`` in the ``d <= n / 2`` regime, which Plotkin does not restrict).
+    """
+    for d in range(n, n // 2, -1):
+        if 2 * d > n and size <= 2 * (d // (2 * d - n)):
+            return d
+    return None
+
+
 def hamming74() -> np.ndarray:
     """Build all codewords of the Hamming [7,4] code (minimum distance 3).
 
