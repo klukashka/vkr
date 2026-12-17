@@ -35,13 +35,14 @@
   .seg{display:inline-flex;border:1px solid var(--line);border-radius:0;overflow:hidden}
   .seg button{border:0;border-radius:0;border-right:1px solid var(--line)}
   .seg button:last-child{border-right:0}
-  .params{display:grid;grid-template-columns:1fr 1fr;gap:9px 12px}
+  .params{display:grid;align-items:end;grid-template-columns:1fr 1fr;gap:9px 12px}
   @media(max-width:460px){.params{grid-template-columns:1fr}}
   .f{display:flex;flex-direction:column;gap:3px}
   .f label{font-size:.82rem;color:var(--muted)}
+  .f label sub{line-height:0}
   .f label b{color:var(--ink);font-weight:600;font-family:var(--mono)}
   .runrow{display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap}
-  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:8px}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px}
   .tile{border-bottom:1px solid var(--line);padding:4px 0 8px}
   .tile .v{font-family:var(--font);font-size:1.22rem;font-weight:600;font-variant-numeric:tabular-nums}
   .tile .k{font-size:.72rem;color:var(--muted);margin-top:2px}

@@ -61,11 +61,11 @@ function renderWords() {
     );
   });
   el('words').innerHTML =
-    '<thead><tr><th>Индекс</th><th>Главное слово</th><th>Вес</th><th>Партнёры</th></tr></thead><tbody>' +
+    '<thead><tr><th>Ресурс</th><th>Главное слово</th><th>Вес записи</th><th>Число партнёров</th></tr></thead><tbody>' +
     rows.join('') +
     '</tbody>';
   el('info').textContent =
-    'Смен дефицита — ' +
+    'Число смен потребности — ' +
     number(a.changes) +
     '. Минимальное расстояние Хэмминга — ' +
     (top.every(Boolean) ? Math.min(...distances) : 'словарь неполный') +
@@ -125,7 +125,7 @@ function meeting() {
       original +
       (w === heard ? '' : ' → ' + result) +
       '</code><span>' +
-      (offer === null ? 'нет предложения' : 'отдаёт R' + offer + ' при согласии') +
+      (offer === null ? 'нет предложения' : 'отдаёт R' + offer + ' при согласии обоих') +
       '</span></div>'
     );
   };
@@ -171,8 +171,8 @@ function drawCurve() {
   const series = accuracy
     ? [
         ['accuracy', 'Все пары', 'series1', []],
-        ...(model.held.size ? [['unseen', 'Новые пары', 'series2', [10, 5]]] : []),
-        ['shuffled', 'Перестановка', 'series3', [2, 5]],
+        ...(model.held.size ? [['unseen', 'Пары, исключённые из обучения', 'series2', [10, 5]]] : []),
+        ['shuffled', 'Перестановка слов', 'series3', [2, 5]],
       ]
     : [
         [metric, 'Со связью', 'series1', []],
@@ -227,7 +227,7 @@ function drawCurve() {
   el('explain').textContent = accuracy
     ? 'Число встреч по горизонтали. Случайный уровень ' +
       pct(1 / (model.c.resources - 1)) +
-      '. Новых пар — ' +
+      '. Число пар вне обучения — ' +
       model.held.size +
       '.'
     : 'Число встреч по горизонтали.';
@@ -236,20 +236,20 @@ function refresh() {
   const r = model.measure();
   historyRows.push(r);
   el('summary').innerHTML = [
-    [number(r.steps), 'Встречи'],
-    [number(r.trades), 'Сделки'],
-    [pct(r.accuracy), 'Понимание'],
-    [r.unseen === null ? '—' : pct(r.unseen), 'Новые пары'],
+    [number(r.steps), 'Число встреч'],
+    [number(r.trades), 'Число сделок'],
+    [pct(r.accuracy), 'Точность по всем парам'],
+    [r.unseen === null ? '—' : pct(r.unseen), 'Точность на исключённых парах'],
   ]
     .map(([v, k]) => '<div class="tile"><div class="v">' + v + '</div><div class="k">' + k + '</div></div>')
     .join('');
-  el('changed').textContent = 'Сменили дефицит · ' + r.changed + ' из ' + model.c.nodes;
+  el('changed').textContent = 'Узлы со сменой потребности · ' + r.changed + ' из ' + model.c.nodes;
   G.active = model.last ? [model.last.i, model.last.j] : null;
   draw();
   el('status').textContent = !G.edges.length
     ? 'Нет связей'
     : r.available
-      ? 'Выгодных пар · ' + r.available
+      ? 'Пар с выгодным обменом · ' + r.available
       : 'Равновесие';
   renderStocks();
   meeting();

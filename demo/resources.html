@@ -25,7 +25,7 @@
       </header>
       <div class="grid">
         <section class="card network">
-          <h2>Граф общения</h2>
+          <h2>Граф взаимодействия узлов</h2>
           <div class="tools">
             <div class="seg" id="toolSeg">
               <button data-tool="move" class="on">Переместить</button>
@@ -36,7 +36,7 @@
           </div>
           <div class="tools">
             <select id="preset" aria-label="Топология графа">
-              <option value="study" selected>Схема ВКР</option>
+              <option value="study" selected>Граф основной серии ВКР</option>
               <option value="complete">Полный</option>
               <option value="ring">Кольцо</option>
               <option value="smallworld">Малый мир</option>
@@ -55,48 +55,48 @@
           <form id="settings">
             <div class="params">
               <div class="f">
-                <label for="nodes">Узлов <b>N</b></label
+                <label for="nodes">Число узлов <b>N</b></label
                 ><input type="number" id="nodes" value="20" min="2" max="40" required />
               </div>
               <div class="f">
-                <label for="resources">Видов ресурсов <b>M</b></label
+                <label for="resources">Число видов ресурсов <b>M</b></label
                 ><input type="number" id="resources" value="4" min="3" max="8" required />
               </div>
               <div class="f">
-                <label for="bits">Длина слова, бит</label
+                <label for="bits">Длина слова <b>n</b>, бит</label
                 ><input type="number" id="bits" value="8" min="1" max="16" required />
               </div>
               <div class="f">
-                <label for="noise">Ошибка бита, %</label
+                <label for="noise" title="Например, 6 соответствует вероятности инверсии бита 0,06.">Вероятность инверсии бита <b>p</b>, %</label
                 ><input type="number" id="noise" value="0" min="0" max="50" step="0.1" required />
               </div>
               <div class="f">
-                <label for="maximum">Запас от 0 до (целая часть)</label
+                <label for="maximum" title="Целая часть начального запаса каждого ресурса выбирается от нуля до указанного числа включительно.">Верхняя граница целой части запаса</label
                 ><input type="number" id="maximum" min="1" max="1000000" value="10000" required />
               </div>
               <div class="f">
-                <label for="seed">Сид</label
+                <label for="seed">Начальное значение генератора (сид)</label
                 ><input type="number" id="seed" min="0" max="2147483647" value="0" required />
               </div>
               <div class="f">
-                <label for="fractional">Начальные запасы</label
+                <label for="fractional">Тип начальных запасов</label
                 ><select id="fractional">
-                  <option value="yes">С дробной частью</option>
+                  <option value="yes">С дробными остатками</option>
                   <option value="no">Целые</option>
                 </select>
               </div>
               <div class="f">
-                <label for="explore">Случайная проба, %</label
+                <label for="explore" title="Вероятность случайного выбора при отправке сигнала и при формировании предложения.">Вероятность случайной пробы, %</label
                 ><input type="number" id="explore" min="0" max="100" value="25" required />
               </div>
               <div class="f">
-                <label for="batchSize">Встреч за прогон</label
+                <label for="batchSize">Число встреч за прогон</label
                 ><input type="number" id="batchSize" min="1" max="200000" value="50000" required />
               </div>
             </div>
             <div class="runrow">
               <button class="primary" id="run" type="button">Старт</button
-              ><button type="button" id="step">+1 встреча</button><button type="submit" id="batch">Прогнать</button
+              ><button type="button" id="step">+1 встреча</button><button type="submit" id="batch">Запустить прогон</button
               ><button type="button" id="restart">Сброс</button>
             </div>
           </form>
@@ -104,7 +104,7 @@
             При изменении числа узлов граф строится заново. Изменение связей сбрасывает обучение.
           </p>
           <div class="bar">
-            <button id="defaults">Параметры ВКР</button>
+            <button id="defaults">Восстановить параметры ВКР</button>
           </div>
         </section>
         <section class="card learning">
@@ -115,9 +115,9 @@
           <div id="summary" class="tiles"></div>
           <div class="bar">
             <select id="metric" aria-label="Показатель графика">
-              <option value="accuracy">Понимание сигналов</option>
+              <option value="accuracy">Точность выбора ресурса</option>
               <option value="trades">Число сделок</option>
-              <option value="gain">Прирост суммы минимумов</option></select
+              <option value="gain">Прирост суммы минимальных запасов</option></select
             ><span id="status" role="status"></span>
           </div>
           <div class="chart-box">

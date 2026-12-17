@@ -22,7 +22,7 @@
   <div class="grid">
     <!-- ЛЕВО: граф -->
     <div class="card">
-      <h2>Граф общения</h2>
+      <h2>Граф взаимодействия узлов</h2>
       <div class="tools">
         <div class="seg" id="toolSeg">
           <button data-tool="move" class="on">Переместить</button>
@@ -39,14 +39,14 @@
           <option value="random">Случайный</option>
           <option value="scalefree">Безмасштабный (хабы)</option>
         </select>
-        <label class="f" style="flex-direction:row;align-items:center;gap:6px"><span style="font-size:.78rem;color:var(--muted)">N</span>
+        <label class="f" style="flex-direction:row;align-items:center;gap:6px"><span style="font-size:.78rem;color:var(--muted)">Число узлов N</span>
           <input type="number" id="nNodes" value="12" min="3" max="40" step="1" style="width:68px"></label>
         <button id="genBtn">Сгенерировать</button>
         <button id="clearBtn">Очистить</button>
       </div>
       <div class="cv-box"><canvas id="graph"></canvas></div>
       <p class="hint" id="graphHint">Узлов: 0 · Рёбер: 0</p>
-      <div class="legend" id="covLegend" hidden><span>покрытие кода узлом:</span><span>низкое</span><div class="lgrad"></div><span>1.0</span></div>
+      <div class="legend" id="covLegend" hidden><span>Покрытие кода узлом</span><span>0 %</span><div class="lgrad"></div><span>100 %</span></div>
     </div>
 
     <!-- ПРАВО: параметры + результат -->
@@ -54,47 +54,47 @@
       <h2 id="paramTitle">Параметры — модель без ролей</h2>
 
       <div class="params">
-        <div class="f"><label>длина слова <b>n</b></label><input type="number" id="p_n" value="12" min="2" max="24"></div>
-        <div class="f"><label>шум канала <b>p</b></label><input type="number" id="p_p" value="0.06" min="0" max="0.5" step="0.01"></div>
-        <div class="f"><label>тактов <b>T</b></label><input type="number" id="p_ticks" value="2000" min="100" max="12000" step="100"></div>
-        <div class="f"><label>сид</label><input type="number" id="p_seed" value="0" min="0" step="1"></div>
-        <div class="f"><label>взаимодействий/такт</label><input type="number" id="p_inter" placeholder="авто = число рёбер" min="1" step="1"></div>
+        <div class="f"><label for="p_n">Длина слова <b>n</b>, бит</label><input type="number" id="p_n" value="12" min="2" max="24"></div>
+        <div class="f"><label for="p_p" title="Например, 0,06 соответствует 6 % ошибок на бит.">Вероятность инверсии бита <b>p</b> (0–0,5)</label><input type="number" id="p_p" value="0.06" min="0" max="0.5" step="0.01"></div>
+        <div class="f"><label for="p_ticks">Число тактов <b>T</b></label><input type="number" id="p_ticks" value="2000" min="100" max="12000" step="100"></div>
+        <div class="f"><label for="p_seed">Начальное значение генератора (сид)</label><input type="number" id="p_seed" value="0" min="0" step="1"></div>
+        <div class="f"><label for="p_inter">Число передач за такт</label><input type="number" id="p_inter" placeholder="По числу рёбер" min="1" step="1"></div>
       </div>
 
       <!-- label-free -->
       <div id="fs_lf">
         <div class="params" style="margin-top:9px">
-          <div class="f"><label>лепет <b>babble</b></label><input type="number" id="lf_babble" value="0.05" min="0" max="1" step="0.01"></div>
-          <div class="f"><label>торможение <b>κ</b></label><input type="number" id="lf_kappa" value="0.4" min="0.01" max="1" step="0.05"></div>
-          <div class="f"><label>радиус торм. <b>inhibit</b></label><input type="number" id="lf_radius" value="4" min="0" max="24" step="1"></div>
-          <div class="f"><label>порог <b>θ</b></label><input type="number" id="lf_theta" value="2" min="0" max="24" step="1"></div>
-          <div class="f"><label>распад <b>decay</b></label><input type="number" id="lf_decay" value="0.01" min="0" max="0.5" step="0.005"></div>
-          <div class="f"><label>порог забыв. <b>w_min</b></label><input type="number" id="lf_minw" value="0.2" min="0" step="0.05"></div>
-          <div class="f"><label>вес новой <b>w₀</b></label><input type="number" id="lf_neww" value="0.5" min="0.05" step="0.05"></div>
-          <div class="f"><label>подкрепл. <b>a</b></label><input type="number" id="lf_reinf" value="1" min="0.1" step="0.1"></div>
-          <div class="f"><label>радиус считыв.</label><input type="number" id="lf_exr" value="2" min="0" max="24" step="1"></div>
-          <div class="f"><label>порог слова <b>s_min</b></label><input type="number" id="lf_minshare" value="0.02" min="0" max="0.5" step="0.01"></div>
+          <div class="f"><label for="lf_babble" title="При лепете узел отправляет случайное двоичное слово.">Вероятность лепета (случайного слова)</label><input type="number" id="lf_babble" value="0.05" min="0" max="1" step="0.01"></div>
+          <div class="f"><label for="lf_kappa" title="Вес соседних записей умножается на κ. Чем меньше κ, тем сильнее торможение.">Множитель веса при торможении <b>κ</b></label><input type="number" id="lf_kappa" value="0.4" min="0.01" max="1" step="0.05"></div>
+          <div class="f"><label for="lf_radius">Радиус латерального торможения, бит</label><input type="number" id="lf_radius" value="4" min="0" max="24" step="1"></div>
+          <div class="f"><label for="lf_theta">Радиус слияния <b>θ</b>, бит</label><input type="number" id="lf_theta" value="2" min="0" max="24" step="1"></div>
+          <div class="f"><label for="lf_decay" title="В конце такта каждый вес умножается на 1 − λ.">Доля потери веса за такт <b>λ</b></label><input type="number" id="lf_decay" value="0.01" min="0" max="0.5" step="0.005"></div>
+          <div class="f"><label for="lf_minw">Порог удаления записи <b>w<sub>min</sub></b></label><input type="number" id="lf_minw" value="0.2" min="0" step="0.05"></div>
+          <div class="f"><label for="lf_neww">Вес новой записи <b>w₀</b></label><input type="number" id="lf_neww" value="0.5" min="0.05" step="0.05"></div>
+          <div class="f"><label for="lf_reinf">Прибавка веса при подкреплении <b>a</b></label><input type="number" id="lf_reinf" value="1" min="0.1" step="0.1"></div>
+          <div class="f"><label for="lf_exr" title="Максимальное расстояние Хэмминга от записи до центра кластера при извлечении кода.">Радиус кластеризации при считывании, бит</label><input type="number" id="lf_exr" value="2" min="0" max="24" step="1"></div>
+          <div class="f"><label for="lf_minshare" title="Кластер считается словом кода, если его доля суммарного веса не ниже порога. Значение 0,02 соответствует 2 %.">Минимальная доля веса кластера <b>s<sub>min</sub></b></label><input type="number" id="lf_minshare" value="0.02" min="0" max="0.5" step="0.01"></div>
         </div>
       </div>
 
       <!-- role -->
       <div id="fs_role" hidden>
         <div class="params" style="margin-top:9px">
-          <div class="f"><label>ролей <b>R</b></label><input type="number" id="rl_R" value="4" min="1" max="16" step="1"></div>
-          <div class="f"><label>слияние <b>θ</b></label><input type="number" id="rl_theta" value="2" min="0" max="24" step="1"></div>
-          <div class="f"><label>распад <b>λ</b></label><input type="number" id="rl_decay" value="0.03" min="0" max="0.5" step="0.005"></div>
-          <div class="f"><label>штраф роли <b>κ</b></label><input type="number" id="rl_kappa" value="0.1" min="0.01" max="1" step="0.05"></div>
-          <div class="f"><label>подкрепл. <b>a</b></label><input type="number" id="rl_reinf" value="1" min="0.1" step="0.1"></div>
-          <div class="f"><label>вес новой <b>w₀</b></label><input type="number" id="rl_neww" value="1" min="0.05" step="0.05"></div>
-          <div class="f"><label>порог забыв. <b>w_min</b></label><input type="number" id="rl_minw" value="0.1" min="0" step="0.05"></div>
-          <div class="f"><label>записей/роль <b>m</b></label><input type="number" id="rl_m" value="3" min="1" max="10" step="1"></div>
-          <div class="f"><label>шум метки <b>p_role</b></label><input type="number" id="rl_rolenoise" value="0" min="0" max="1" step="0.05"></div>
-          <div class="f"><label>порог слова <b>s_min</b></label><input type="number" id="rl_minshare" value="0.02" min="0" max="0.5" step="0.01"></div>
+          <div class="f"><label for="rl_R">Число ролей <b>R</b></label><input type="number" id="rl_R" value="4" min="1" max="16" step="1"></div>
+          <div class="f"><label for="rl_theta" title="В ролевой модели этот радиус также используется для кластеризации при извлечении кода.">Радиус слияния <b>θ</b>, бит</label><input type="number" id="rl_theta" value="2" min="0" max="24" step="1"></div>
+          <div class="f"><label for="rl_decay" title="В конце такта каждый вес умножается на 1 − λ.">Доля потери веса за такт <b>λ</b></label><input type="number" id="rl_decay" value="0.03" min="0" max="0.5" step="0.005"></div>
+          <div class="f"><label for="rl_kappa" title="При путанице ролей вес записи умножается на κ.">Множитель веса при путанице ролей <b>κ</b></label><input type="number" id="rl_kappa" value="0.1" min="0.01" max="1" step="0.05"></div>
+          <div class="f"><label for="rl_reinf">Прибавка веса при подкреплении <b>a</b></label><input type="number" id="rl_reinf" value="1" min="0.1" step="0.1"></div>
+          <div class="f"><label for="rl_neww">Вес новой записи <b>w₀</b></label><input type="number" id="rl_neww" value="1" min="0.05" step="0.05"></div>
+          <div class="f"><label for="rl_minw">Порог удаления записи <b>w<sub>min</sub></b></label><input type="number" id="rl_minw" value="0.1" min="0" step="0.05"></div>
+          <div class="f"><label for="rl_m">Начальное число записей на роль <b>m</b></label><input type="number" id="rl_m" value="3" min="1" max="10" step="1"></div>
+          <div class="f"><label for="rl_rolenoise">Вероятность искажения метки роли</label><input type="number" id="rl_rolenoise" value="0" min="0" max="1" step="0.05"></div>
+          <div class="f"><label for="rl_minshare" title="Кластер считается словом кода, если его доля суммарного веса не ниже порога. Значение 0,02 соответствует 2 %.">Минимальная доля веса кластера <b>s<sub>min</sub></b></label><input type="number" id="rl_minshare" value="0.02" min="0" max="0.5" step="0.01"></div>
         </div>
       </div>
 
       <div class="runrow">
-        <button class="primary" id="runBtn">Прогнать</button>
+        <button class="primary" id="runBtn">Запустить прогон</button>
         <span class="spin" id="spin">выполняется…</span>
       </div>
     </div>
@@ -107,8 +107,8 @@
     <div class="grid" style="margin-top:14px">
       <div>
         <div class="legend" style="margin:0 0 6px">
-          <span class="series1">Мин. расстояние <b id="distanceValue"></b></span>
-          <span class="series2">Число слов <b id="sizeValue"></b></span>
+          <span class="series1">Минимальное расстояние <b id="distanceValue"></b></span>
+          <span class="series2">Число кодовых слов <b id="sizeValue"></b></span>
         </div>
         <div class="chart-box"><canvas id="chart" style="width:100%;height:170px"></canvas></div>
       </div>
@@ -257,17 +257,17 @@ function tile(k,v){return `<div class="tile"><div class="v">${v}</div><div class
 function renderResult(res,P){
   document.getElementById("resultCard").hidden=false;
   const m=res.metrics;let t="";
-  t+=tile("|C| — слов",fmt(m.size));
-  t+=tile("d — мин. расст.",fmt(m.d));
-  t+=tile("ошибка декод.",fmt(m.word_error));
-  if(res.roles){t+=tile("d_top",fmt(m.d_top));t+=tile("чистота η",fmt(m.purity));t+=tile("ошибка по ролям",fmt(m.role_error));}
+  t+=tile("Число кодовых слов |C|",fmt(m.size));
+  t+=tile("Минимальное расстояние d",fmt(m.d));
+  t+=tile("Доля ошибок декодирования слов",fmt(m.word_error));
+  if(res.roles){t+=tile("Минимальное расстояние между главными словами ролей d<sub>top</sub>",fmt(m.d_top));t+=tile("Средняя чистота η",fmt(m.purity));t+=tile("Доля ошибок по ролям ε",fmt(m.role_error));}
   document.getElementById("tiles").innerHTML=t;
   // words
   const maxW=Math.max(1,...res.g.weights);const idx=res.g.weights.map((w,i)=>i).sort((a,b)=>res.g.weights[b]-res.g.weights[a]);
   let wl="";
   if(res.g.size===0)wl=`<div class="wrow muted" style="justify-content:center">код пуст (|C|=0)</div>`;
   for(const i of idx){const bits=Array.from(res.g.words[i]).join("");const wv=res.g.weights[i];
-    const role=res.roles?` <span class="muted">роль ${res.g.roles[i]} · η${res.g.purity[i].toFixed(2)}</span>`:"";
+    const role=res.roles?` <span class="muted">роль ${res.g.roles[i]} · η = ${res.g.purity[i].toFixed(2)}</span>`:"";
     wl+=`<div class="wrow"><span class="wbits">${bits}</span>${role}<span class="wmeta">вес ${wv.toFixed(1)}</span><div class="wbar" style="width:${6+44*wv/maxW}px"></div></div>`;}
   document.getElementById("wordList").innerHTML=wl;
   renderChart(res.hist);
