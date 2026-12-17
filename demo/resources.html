@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Обмен ресурсами · Стенд самоорганизации кодов</title>
+    <link rel="stylesheet" href="stand.css" />
+    <link rel="stylesheet" href="resources.css" />
+    <script defer src="resources-model.js"></script>
+    <script defer src="graph.js"></script>
+    <script defer src="resources.js"></script>
+  </head>
+  <body>
+    <main class="wrap">
+      <header>
+        <div>
+          <h1>Стенд самоорганизации кодов</h1>
+        </div>
+        <div class="toprow">
+          <nav class="seg">
+            <a href="index.html">Без ролей</a><a href="index.html?model=role">С ролями</a
+            ><a aria-current="page" href="resources.html">Ресурсы</a>
+          </nav>
+        </div>
+      </header>
+      <div class="grid">
+        <section class="card network">
+          <h2>Граф общения</h2>
+          <div class="tools">
+            <div class="seg" id="toolSeg">
+              <button data-tool="move" class="on">Переместить</button>
+              <button data-tool="node">+ Узел</button>
+              <button data-tool="edge">+ Ребро</button>
+              <button data-tool="erase">Удалить</button>
+            </div>
+          </div>
+          <div class="tools">
+            <select id="preset" aria-label="Топология графа">
+              <option value="study" selected>Схема ВКР</option>
+              <option value="complete">Полный</option>
+              <option value="ring">Кольцо</option>
+              <option value="smallworld">Малый мир</option>
+              <option value="random">Случайный</option>
+              <option value="scalefree">Безмасштабный (хабы)</option>
+            </select>
+            <button id="genBtn">Сгенерировать</button>
+            <button id="clearBtn">Очистить</button>
+          </div>
+          <div class="cv-box"><canvas id="graph"></canvas></div>
+          <p class="hint" id="graphHint">Узлов: 0 · Рёбер: 0</p>
+          <p class="hint" id="graphHelp"></p>
+        </section>
+        <section class="card controls">
+          <h2>Параметры модели</h2>
+          <form id="settings">
+            <div class="params">
+              <div class="f">
+                <label for="nodes">Узлов <b>N</b></label
+                ><input type="number" id="nodes" value="20" min="2" max="40" required />
+              </div>
+              <div class="f">
+                <label for="resources">Видов ресурсов <b>M</b></label
+                ><input type="number" id="resources" value="4" min="3" max="8" required />
+              </div>
+              <div class="f">
+                <label for="bits">Длина слова, бит</label
+                ><input type="number" id="bits" value="8" min="1" max="16" required />
+              </div>
+              <div class="f">
+                <label for="noise">Ошибка бита, %</label
+                ><input type="number" id="noise" value="0" min="0" max="50" step="0.1" required />
+              </div>
+              <div class="f">
+                <label for="maximum">Запас от 0 до (целая часть)</label
+                ><input type="number" id="maximum" min="1" max="1000000" value="10000" required />
+              </div>
+              <div class="f">
+                <label for="seed">Сид</label
+                ><input type="number" id="seed" min="0" max="2147483647" value="0" required />
+              </div>
+              <div class="f">
+                <label for="fractional">Начальные запасы</label
+                ><select id="fractional">
+                  <option value="yes">С дробной частью</option>
+                  <option value="no">Целые</option>
+                </select>
+              </div>
+              <div class="f">
+                <label for="explore">Случайная проба, %</label
+                ><input type="number" id="explore" min="0" max="100" value="25" required />
+              </div>
+              <div class="f">
+                <label for="batchSize">Встреч за прогон</label
+                ><input type="number" id="batchSize" min="1" max="200000" value="50000" required />
+              </div>
+            </div>
+            <div class="runrow">
+              <button class="primary" id="run" type="button">Старт</button
+              ><button type="button" id="step">+1 встреча</button><button type="submit" id="batch">Прогнать</button
+              ><button type="button" id="restart">Сброс</button>
+            </div>
+          </form>
+          <p class="hint" id="notice">
+            При изменении числа узлов граф строится заново. Изменение связей сбрасывает обучение.
+          </p>
+          <div class="bar">
+            <button id="defaults">Параметры ВКР</button>
+          </div>
+        </section>
+        <section class="card learning">
+          <div class="bar">
+            <h2>Динамика обмена</h2>
+            <button id="export">Скачать CSV</button>
+          </div>
+          <div id="summary" class="tiles"></div>
+          <div class="bar">
+            <select id="metric" aria-label="Показатель графика">
+              <option value="accuracy">Понимание сигналов</option>
+              <option value="trades">Число сделок</option>
+              <option value="gain">Прирост суммы минимумов</option></select
+            ><span id="status" role="status"></span>
+          </div>
+          <div class="chart-box">
+            <canvas id="curve" aria-label="Изменение выбранного показателя по встречам"></canvas>
+          </div>
+          <div class="legend" id="key"></div>
+          <p id="explain" class="hint"></p>
+        </section>
+        <section class="card">
+          <div class="bar">
+            <h2>Запасы узлов</h2>
+            <span id="changed"></span>
+          </div>
+          <p class="hint">
+            Выберите узел для просмотра словаря. Цветом выделен минимум, серым — узлы без доступного обмена.
+          </p>
+          <div class="scroll stocks"><table id="stocks"></table></div>
+          <p id="balance" class="hint"></p>
+        </section>
+        <div class="stack results">
+          <section class="card">
+            <div class="bar">
+              <h2>Последняя встреча</h2>
+              <strong id="outcome"></strong>
+            </div>
+            <div id="last"></div>
+          </section>
+          <section class="card">
+            <div class="bar">
+              <h2>Словарь узла</h2>
+              <select id="who" aria-label="Номер узла"></select>
+            </div>
+            <div class="scroll"><table id="words"></table></div>
+            <p id="info" class="hint"></p>
+          </section>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

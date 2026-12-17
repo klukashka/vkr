@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Стенд самоорганизации кодов</title>
+<link rel="stylesheet" href="stand.css">
+
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Стенд самоорганизации кодов</h1>
+    </div>
+    <div class="toprow">
+      <div class="seg" id="modelSeg">
+        <button data-model="labelfree" class="on">Без ролей</button>
+        <button data-model="role">С ролями</button>
+        <a href="resources.html">Ресурсы</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="grid">
+    <!-- ЛЕВО: граф -->
+    <div class="card">
+      <h2>Граф общения</h2>
+      <div class="tools">
+        <div class="seg" id="toolSeg">
+          <button data-tool="move" class="on">Переместить</button>
+          <button data-tool="node">+ Узел</button>
+          <button data-tool="edge">+ Ребро</button>
+          <button data-tool="erase">Удалить</button>
+        </div>
+      </div>
+      <div class="tools">
+        <select id="preset">
+          <option value="complete">Полный</option>
+          <option value="ring">Кольцо</option>
+          <option value="smallworld" selected>Малый мир</option>
+          <option value="random">Случайный</option>
+          <option value="scalefree">Безмасштабный (хабы)</option>
+        </select>
+        <label class="f" style="flex-direction:row;align-items:center;gap:6px"><span style="font-size:.78rem;color:var(--muted)">N</span>
+          <input type="number" id="nNodes" value="12" min="3" max="40" step="1" style="width:68px"></label>
+        <button id="genBtn">Сгенерировать</button>
+        <button id="clearBtn">Очистить</button>
+      </div>
+      <div class="cv-box"><canvas id="graph"></canvas></div>
+      <p class="hint" id="graphHint">Узлов: 0 · Рёбер: 0</p>
+      <div class="legend" id="covLegend" hidden><span>покрытие кода узлом:</span><span>низкое</span><div class="lgrad"></div><span>1.0</span></div>
+    </div>
+
+    <!-- ПРАВО: параметры + результат -->
+    <div class="card">
+      <h2 id="paramTitle">Параметры — модель без ролей</h2>
+
+      <div class="params">
+        <div class="f"><label>длина слова <b>n</b></label><input type="number" id="p_n" value="12" min="2" max="24"></div>
+        <div class="f"><label>шум канала <b>p</b></label><input type="number" id="p_p" value="0.06" min="0" max="0.5" step="0.01"></div>
+        <div class="f"><label>тактов <b>T</b></label><input type="number" id="p_ticks" value="2000" min="100" max="12000" step="100"></div>
+        <div class="f"><label>сид</label><input type="number" id="p_seed" value="0" min="0" step="1"></div>
+        <div class="f"><label>взаимодействий/такт</label><input type="number" id="p_inter" placeholder="авто = число рёбер" min="1" step="1"></div>
+      </div>
+
+      <!-- label-free -->
+      <div id="fs_lf">
+        <div class="params" style="margin-top:9px">
+          <div class="f"><label>лепет <b>babble</b></label><input type="number" id="lf_babble" value="0.05" min="0" max="1" step="0.01"></div>
+          <div class="f"><label>торможение <b>κ</b></label><input type="number" id="lf_kappa" value="0.4" min="0.01" max="1" step="0.05"></div>
+          <div class="f"><label>радиус торм. <b>inhibit</b></label><input type="number" id="lf_radius" value="4" min="0" max="24" step="1"></div>
+          <div class="f"><label>порог <b>θ</b></label><input type="number" id="lf_theta" value="2" min="0" max="24" step="1"></div>
+          <div class="f"><label>распад <b>decay</b></label><input type="number" id="lf_decay" value="0.01" min="0" max="0.5" step="0.005"></div>
+          <div class="f"><label>порог забыв. <b>w_min</b></label><input type="number" id="lf_minw" value="0.2" min="0" step="0.05"></div>
+          <div class="f"><label>вес новой <b>w₀</b></label><input type="number" id="lf_neww" value="0.5" min="0.05" step="0.05"></div>
+          <div class="f"><label>подкрепл. <b>a</b></label><input type="number" id="lf_reinf" value="1" min="0.1" step="0.1"></div>
+          <div class="f"><label>радиус считыв.</label><input type="number" id="lf_exr" value="2" min="0" max="24" step="1"></div>
+          <div class="f"><label>порог слова <b>s_min</b></label><input type="number" id="lf_minshare" value="0.02" min="0" max="0.5" step="0.01"></div>
+        </div>
+      </div>
+
+      <!-- role -->
+      <div id="fs_role" hidden>
+        <div class="params" style="margin-top:9px">
+          <div class="f"><label>ролей <b>R</b></label><input type="number" id="rl_R" value="4" min="1" max="16" step="1"></div>
+          <div class="f"><label>слияние <b>θ</b></label><input type="number" id="rl_theta" value="2" min="0" max="24" step="1"></div>
+          <div class="f"><label>распад <b>λ</b></label><input type="number" id="rl_decay" value="0.03" min="0" max="0.5" step="0.005"></div>
+          <div class="f"><label>штраф роли <b>κ</b></label><input type="number" id="rl_kappa" value="0.1" min="0.01" max="1" step="0.05"></div>
+          <div class="f"><label>подкрепл. <b>a</b></label><input type="number" id="rl_reinf" value="1" min="0.1" step="0.1"></div>
+          <div class="f"><label>вес новой <b>w₀</b></label><input type="number" id="rl_neww" value="1" min="0.05" step="0.05"></div>
+          <div class="f"><label>порог забыв. <b>w_min</b></label><input type="number" id="rl_minw" value="0.1" min="0" step="0.05"></div>
+          <div class="f"><label>записей/роль <b>m</b></label><input type="number" id="rl_m" value="3" min="1" max="10" step="1"></div>
+          <div class="f"><label>шум метки <b>p_role</b></label><input type="number" id="rl_rolenoise" value="0" min="0" max="1" step="0.05"></div>
+          <div class="f"><label>порог слова <b>s_min</b></label><input type="number" id="rl_minshare" value="0.02" min="0" max="0.5" step="0.01"></div>
+        </div>
+      </div>
+
+      <div class="runrow">
+        <button class="primary" id="runBtn">Прогнать</button>
+        <span class="spin" id="spin">выполняется…</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- РЕЗУЛЬТАТ -->
+  <div class="card" id="resultCard" style="margin-top:16px" hidden>
+    <h2>Результат</h2>
+    <div class="tiles" id="tiles"></div>
+    <div class="grid" style="margin-top:14px">
+      <div>
+        <div class="legend" style="margin:0 0 6px">
+          <span class="series1">Мин. расстояние <b id="distanceValue"></b></span>
+          <span class="series2">Число слов <b id="sizeValue"></b></span>
+        </div>
+        <div class="chart-box"><canvas id="chart" style="width:100%;height:170px"></canvas></div>
+      </div>
+      <div>
+        <div class="note" style="margin-bottom:6px">Кодовые слова (по убыванию веса)</div>
+        <div class="words" id="wordList"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="graph.js"></script>
+<script>
+"use strict";
+// ---------- PRNG (mulberry32) ----------
+let _s=1;
+function seed(x){_s=(x>>>0)||1;}
+function rnd(){_s|=0;_s=_s+0x6D2B79F5|0;let t=Math.imul(_s^_s>>>15,1|_s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}
+function rndInt(n){return Math.floor(rnd()*n);}
+function weightedPick(ws){let s=0;for(let i=0;i<ws.length;i++)s+=ws[i];let r=rnd()*s;for(let i=0;i<ws.length;i++){r-=ws[i];if(r<=0)return i;}return ws.length-1;}
+
+// ---------- bit helpers ----------
+function randVec(n){const v=new Uint8Array(n);for(let i=0;i<n;i++)v[i]=rnd()<0.5?0:1;return v;}
+function transmit(v,p){const n=v.length,o=new Uint8Array(n);for(let i=0;i<n;i++)o[i]=p>0&&rnd()<p?v[i]^1:v[i];return o;}
+function ham(a,b){let d=0;for(let i=0;i<a.length;i++)if(a[i]!==b[i])d++;return d;}
+
+// ---------- record store ops (records = array of {bits,mass,w,role}) ----------
+function addRec(recs,vec,w,role){recs.push({bits:vec.slice(),mass:Float64Array.from(vec),w:w,role:role});}
+function nearest(recs,vec){if(recs.length===0)return[-1,vec.length+1];let best=1e9,cand=[];for(let i=0;i<recs.length;i++){const d=ham(recs[i].bits,vec);if(d<best){best=d;cand=[i];}else if(d===best)cand.push(i);}return[cand.length===1?cand[0]:cand[rndInt(cand.length)],best];}
+function reinforce(rec,vec,amount){const w=rec.w;for(let i=0;i<vec.length;i++){rec.mass[i]=(w*rec.mass[i]+amount*vec[i])/(w+amount);rec.bits[i]=rec.mass[i]>=0.5?1:0;}rec.w=w+amount;}
+function inhibit(recs,idx,radius,kappa){const b=recs[idx].bits;for(let j=0;j<recs.length;j++){if(j===idx)continue;const d=ham(b,recs[j].bits);if(d>0&&d<=radius)recs[j].w*=kappa;}}
+function choose(recs,role){let idxs,ws;if(role==null){idxs=recs.map((_,i)=>i);}else{idxs=[];for(let i=0;i<recs.length;i++)if(recs[i].role===role)idxs.push(i);}if(idxs.length===0)return null;ws=idxs.map(i=>recs[i].w);return recs[idxs[weightedPick(ws)]].bits.slice();}
+function forget(recs,decay,minw){for(let i=0;i<recs.length;i++)recs[i].w*=(1-decay);for(let i=recs.length-1;i>=0;i--)if(recs[i].w<minw)recs.splice(i,1);}
+
+// ---------- extract code ----------
+function extract(nodes,n,radius,minShare,R){
+  const pool=[];for(const nd of nodes)for(const r of nd)pool.push(r);
+  if(pool.length===0)return{words:[],weights:[],roles:[],purity:[],size:0,d:null};
+  pool.sort((a,b)=>b.w-a.w);
+  const C=[];
+  for(const r of pool){
+    let j=-1,bd=1e9;
+    for(let k=0;k<C.length;k++){const d=ham(C[k].bits,r.bits);if(d<bd){bd=d;j=k;}}
+    if(j>=0&&bd<=radius){const c=C[j];c.total+=r.w;for(let i=0;i<n;i++){c.sum[i]+=r.w*r.bits[i];c.bits[i]=c.sum[i]/c.total>=0.5?1:0;}if(R)c.rw[r.role]+=r.w;continue;}
+    const c={bits:r.bits.slice(),sum:Float64Array.from(r.bits,x=>x*r.w),total:r.w,rw:R?new Float64Array(R):null};
+    if(R)c.rw[r.role]+=r.w;C.push(c);
+  }
+  let sum=0;for(const c of C)sum+=c.total;
+  const kept=C.filter(c=>c.total>=minShare*sum);
+  if(kept.length===0)return{words:[],weights:[],roles:[],purity:[],size:0,d:null};
+  const words=kept.map(c=>c.bits),weights=kept.map(c=>c.total);
+  let roles=[],purity=[];
+  if(R){roles=kept.map(c=>{let m=0,mi=0;for(let i=0;i<R;i++)if(c.rw[i]>m){m=c.rw[i];mi=i;}return mi;});purity=kept.map(c=>Math.max(...c.rw)/c.total);}
+  return{words,weights,roles,purity,size:words.length,d:minDist(words)};
+}
+function minDist(words){if(words.length<2)return null;let m=1e9;for(let i=0;i<words.length;i++)for(let j=i+1;j<words.length;j++){const d=ham(words[i],words[j]);if(d<m)m=d;}return m;}
+function decodeErr(words,roles,p,trials){if(words.length===0)return[null,null];let we=0,re=0;for(let t=0;t<trials;t++){const s=rndInt(words.length);const rec=transmit(words[s],p);let best=1e9,cand=[];for(let i=0;i<words.length;i++){const d=ham(words[i],rec);if(d<best){best=d;cand=[i];}else if(d===best)cand.push(i);}const dec=cand[rndInt(cand.length)];if(dec!==s)we++;if(roles&&roles.length&&roles[dec]!==roles[s])re++;}return[we/trials,re/trials];}
+function dTop(words,weights,roles){if(!roles||roles.length===0)return null;const byRole={};for(let i=0;i<words.length;i++){const r=roles[i];if(!(r in byRole)||weights[i]>weights[byRole[r]])byRole[r]=i;}const idx=Object.values(byRole);if(idx.length<2)return null;return minDist(idx.map(i=>words[i]));}
+function nodeCoverage(node,global,radius){if(global.length===0)return 0;let c=0;for(const w of global){let ok=false;for(const r of node){if(ham(w,r.bits)<=radius){ok=true;break;}}if(ok)c++;}return c/global.length;}
+
+// ---------- simulations ----------
+function corruptLabel(role,R,noise){if(noise<=0||R<2||rnd()>=noise)return role;const o=rndInt(R-1);return o>=role?o+1:o;}
+
+function runLabelFree(edges,N,P){
+  const nodes=[];for(let i=0;i<N;i++){const nd=[];for(let k=0;k<3;k++)addRec(nd,randVec(P.n),P.neww,0);nodes.push(nd);}
+  const E=edges.length,inter=P.inter||E;const hist=[];const chk=Math.max(1,Math.floor(P.ticks/22));
+  for(let t=1;t<=P.ticks;t++){
+    for(let k=0;k<inter;k++){
+      const e=edges[rndInt(E)];let s,u;if(rnd()<0.5){s=e[0];u=e[1];}else{s=e[1];u=e[0];}
+      const sp=nodes[s],li=nodes[u];
+      let vec=rnd()<P.babble?randVec(P.n):choose(sp,null);if(vec==null)vec=randVec(P.n);
+      const sent=transmit(vec,P.p);const[idx,dist]=nearest(li,sent);
+      if(idx>=0&&dist<=P.theta){reinforce(li[idx],sent,P.reinf);inhibit(li,idx,P.radius,P.kappa);}
+      else addRec(li,sent,P.neww,0);
+    }
+    for(const nd of nodes)forget(nd,P.decay,P.minw);
+    if(t%chk===0||t===P.ticks){const g=extract(nodes,P.n,P.exr,P.minshare,0);hist.push({tick:t,size:g.size,d:g.d});}
+  }
+  const g=extract(nodes,P.n,P.exr,P.minshare,0);
+  const[we]=decodeErr(g.words,null,P.p,1500);
+  const cov=nodes.map(nd=>nodeCoverage(nd,g.words,P.exr));
+  return{g,metrics:{size:g.size,d:g.d,word_error:we},hist,cov,roles:false};
+}
+
+function runRole(edges,N,P){
+  const nodes=[];for(let i=0;i<N;i++){const nd=[];for(let r=0;r<P.R;r++)for(let k=0;k<P.m;k++)addRec(nd,randVec(P.n),P.neww,r);nodes.push(nd);}
+  const E=edges.length,inter=P.inter||E;const hist=[];const chk=Math.max(1,Math.floor(P.ticks/22));const exr=P.exr!=null?P.exr:P.theta;
+  for(let t=1;t<=P.ticks;t++){
+    for(let k=0;k<inter;k++){
+      const e=edges[rndInt(E)];let s,u;if(rnd()<0.5){s=e[0];u=e[1];}else{s=e[1];u=e[0];}
+      const sp=nodes[s],li=nodes[u];const role=rndInt(P.R);
+      let vec=choose(sp,role);if(vec==null){vec=randVec(P.n);addRec(sp,vec,P.neww,role);}
+      const label=corruptLabel(role,P.R,P.rolenoise);const sent=transmit(vec,P.p);
+      const[idx,dist]=nearest(li,sent);
+      if(idx>=0&&dist<=P.theta){if(li[idx].role===label)reinforce(li[idx],sent,P.reinf);else{li[idx].w*=P.kappa;addRec(li,sent,P.neww,label);}}
+      else addRec(li,sent,P.neww,label);
+    }
+    for(const nd of nodes)forget(nd,P.decay,P.minw);
+    if(t%chk===0||t===P.ticks){const g=extract(nodes,P.n,exr,P.minshare,P.R);hist.push({tick:t,size:g.size,d:g.d});}
+  }
+  const g=extract(nodes,P.n,exr,P.minshare,P.R);
+  const[we,re]=decodeErr(g.words,g.roles,P.p,1500);
+  let pur=null;if(g.size){let sw=0,s=0;for(let i=0;i<g.size;i++){sw+=g.weights[i];s+=g.purity[i]*g.weights[i];}pur=s/sw;}
+  const cov=nodes.map(nd=>nodeCoverage(nd,g.words,exr));
+  return{g,metrics:{size:g.size,d:g.d,word_error:we,d_top:dTop(g.words,g.weights,g.roles),purity:pur,role_error:re},hist,cov,roles:true};
+}
+
+let model="labelfree";
+function setModel(m){model=m;document.querySelectorAll("#modelSeg button").forEach(b=>b.classList.toggle("on",b.dataset.model===m));
+  document.getElementById("fs_lf").hidden=m!=="labelfree";document.getElementById("fs_role").hidden=m!=="role";
+  document.getElementById("paramTitle").textContent="Параметры — "+(m==="labelfree"?"модель без ролей":"ролевая модель");
+  document.getElementById("p_p").value=m==="labelfree"?"0.06":"0.04";
+}
+document.querySelectorAll("#modelSeg button").forEach(b=>b.onclick=()=>setModel(b.dataset.model));
+document.getElementById("genBtn").onclick=()=>{const N=Math.max(3,Math.min(40,+document.getElementById("nNodes").value||12));genGraph(document.getElementById("preset").value,N,rnd);};
+
+
+const num=id=>parseFloat(document.getElementById(id).value);
+const int=id=>parseInt(document.getElementById(id).value,10);
+function gatherP(){
+  const base={n:int("p_n"),p:num("p_p"),ticks:int("p_ticks"),inter:parseInt(document.getElementById("p_inter").value,10)||0};
+  if(model==="labelfree")return{...base,babble:num("lf_babble"),kappa:num("lf_kappa"),radius:int("lf_radius"),theta:int("lf_theta"),decay:num("lf_decay"),minw:num("lf_minw"),neww:num("lf_neww"),reinf:num("lf_reinf"),exr:int("lf_exr"),minshare:num("lf_minshare")};
+  return{...base,R:int("rl_R"),theta:int("rl_theta"),decay:num("rl_decay"),kappa:num("rl_kappa"),reinf:num("rl_reinf"),neww:num("rl_neww"),minw:num("rl_minw"),m:int("rl_m"),rolenoise:num("rl_rolenoise"),exr:int("rl_theta"),minshare:num("rl_minshare")};
+}
+
+let lastRun=null;
+function fmt(x,d=3){return x==null?"—":(typeof x==="number"?(Number.isInteger(x)?x:x.toFixed(d)):x);}
+document.getElementById("runBtn").onclick=()=>{
+  if(G.nodes.length<2){alert("Добавьте хотя бы 2 узла");return;}
+  if(G.edges.length===0){document.getElementById("graphHint").textContent="Нет рёбер — нарисуйте связи или нажмите «Сгенерировать».";return;}
+  const spin=document.getElementById("spin"),btn=document.getElementById("runBtn");
+  spin.classList.add("on");btn.disabled=true;
+  setTimeout(()=>{
+    try{
+      const P=gatherP();seed(int("p_seed"));
+      const N=G.nodes.length,edges=G.edges.map(e=>[e[0],e[1]]);
+      const res=model==="labelfree"?runLabelFree(edges,N,P):runRole(edges,N,P);
+      lastRun=res;coverage=res.cov;draw();updateHint();
+      renderResult(res,P);
+    }catch(err){alert("Ошибка: "+err.message);console.error(err);}
+    finally{spin.classList.remove("on");btn.disabled=false;}
+  },30);
+};
+
+function tile(k,v){return `<div class="tile"><div class="v">${v}</div><div class="k">${k}</div></div>`;}
+function renderResult(res,P){
+  document.getElementById("resultCard").hidden=false;
+  const m=res.metrics;let t="";
+  t+=tile("|C| — слов",fmt(m.size));
+  t+=tile("d — мин. расст.",fmt(m.d));
+  t+=tile("ошибка декод.",fmt(m.word_error));
+  if(res.roles){t+=tile("d_top",fmt(m.d_top));t+=tile("чистота η",fmt(m.purity));t+=tile("ошибка по ролям",fmt(m.role_error));}
+  document.getElementById("tiles").innerHTML=t;
+  // words
+  const maxW=Math.max(1,...res.g.weights);const idx=res.g.weights.map((w,i)=>i).sort((a,b)=>res.g.weights[b]-res.g.weights[a]);
+  let wl="";
+  if(res.g.size===0)wl=`<div class="wrow muted" style="justify-content:center">код пуст (|C|=0)</div>`;
+  for(const i of idx){const bits=Array.from(res.g.words[i]).join("");const wv=res.g.weights[i];
+    const role=res.roles?` <span class="muted">роль ${res.g.roles[i]} · η${res.g.purity[i].toFixed(2)}</span>`:"";
+    wl+=`<div class="wrow"><span class="wbits">${bits}</span>${role}<span class="wmeta">вес ${wv.toFixed(1)}</span><div class="wbar" style="width:${6+44*wv/maxW}px"></div></div>`;}
+  document.getElementById("wordList").innerHTML=wl;
+  renderChart(res.hist);
+}
+
+function renderChart(hist){
+  const c=document.getElementById("chart"),x=c.getContext("2d");
+  const dpr=Math.min(2,window.devicePixelRatio||1),w=c.clientWidth,h=c.clientHeight;
+  c.width=w*dpr;c.height=h*dpr;x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,w,h);
+  if(!hist||hist.length===0)return;
+  const css=getComputedStyle(document.body),line=css.getPropertyValue("--line").trim(),muted=css.getPropertyValue("--muted").trim();
+  const padL=28,padR=28,padT=12,padB=20,T=hist[hist.length-1].tick||1;
+  const ds=hist.map(p=>p.d==null?0:p.d),cs=hist.map(p=>p.size||0);
+  const dMax=Math.max(2,...ds),cMax=Math.max(2,...cs);
+  const px=t=>padL+(w-padL-padR)*(t/T),dy=v=>h-padB-(h-padT-padB)*(v/dMax),cy=v=>h-padB-(h-padT-padB)*(v/cMax);
+  x.strokeStyle=line;x.lineWidth=1;x.beginPath();x.moveTo(padL,padT);x.lineTo(padL,h-padB);x.lineTo(w-padR,h-padB);x.stroke();
+  const plot=(ys,yf,col,dash)=>{
+    x.strokeStyle=css.getPropertyValue(col).trim();
+    x.lineWidth=2.8;
+    x.setLineDash(dash);
+    x.beginPath();
+    hist.forEach((p,i)=>x.lineTo(px(p.tick),yf(ys[i])));
+    x.stroke();
+  };
+  plot(ds,dy,"--series1",[]);
+  plot(cs,cy,"--series2",[10,5]);
+  document.getElementById("distanceValue").textContent="d = "+fmt(ds.at(-1));
+  document.getElementById("sizeValue").textContent="|C| = "+cs.at(-1);
+  x.font="11px "+css.getPropertyValue("--font");
+  x.fillStyle=muted;x.textAlign="right";x.fillText("такт "+T,w-padR,h-6);
+}
+
+// ---------- boot ----------
+function start(){if(location.search==="?model=role")setModel("role");genGraph("smallworld",12,rnd);setTimeout(()=>document.getElementById("runBtn").click(),60);}
+window.addEventListener("resize",()=>{draw();if(lastRun)renderChart(lastRun.hist);});
+start();
+</script>
+</html>
